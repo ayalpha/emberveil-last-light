@@ -13,7 +13,9 @@ namespace Emberveil
             public int Health;
             public bool Boss;
             public float FireAt;
+            public float TelegraphStart;
             public float Seed;
+            public LineRenderer Telegraph;
         }
         private sealed class Bolt
         {
@@ -216,7 +218,11 @@ namespace Emberveil
                     art.Shape("Regent crown", PrimitiveType.Cube, new Vector3((i - 2) * 0.2f, 0.48f, 0f), new Vector3(0.08f, 0.3f + (2 - Mathf.Abs(i - 2)) * 0.1f, 0.12f), art.Gold, body.transform);
             Enemy enemy = new Enemy { Body = body, Collider = body.GetComponent<Collider>(), Boss = boss,
                 Health = boss ? 12 : run.Wave == 1 ? 1 : 2, FireAt = clock + 3.5f,
+                TelegraphStart = clock + (boss ? 2.1f : 2.6f),
                 Destination = new Vector3(point.x * 0.7f, point.y, boss ? 5f : 4.2f), Seed = run.Spawned * 1.7f };
+            enemy.Telegraph = art.Ring(boss ? "Regent cast warning" : "Rift cast warning", point,
+                boss ? 1.5f : 0.85f, boss ? 0.07f : 0.045f, boss ? art.Gold : art.Magenta, true);
+            enemy.Telegraph.gameObject.SetActive(false);
             enemies.Add(enemy);
             enemyByCollider.Add(enemy.Collider, enemy);
             Burst(point, art.Magenta, 6);
@@ -228,7 +234,22 @@ namespace Emberveil
             {
                 Vector3 destination = enemy.Destination + Vector3.up * Mathf.Sin(clock * 1.9f + enemy.Seed) * 0.22f;
                 enemy.Body.transform.localPosition = Vector3.MoveTowards(enemy.Body.transform.localPosition, destination, delta * (enemy.Boss ? 0.4f : 0.75f));
-                if (clock < enemy.FireAt) continue;
+                float timeToFire = enemy.FireAt - clock;
+                if (timeToFire > 0f && clock >= enemy.TelegraphStart)
+                {
+                    enemy.Telegraph.gameObject.SetActive(true);
+                    enemy.Telegraph.transform.localPosition = new Vector3(enemy.Body.transform.localPosition.x, 0.08f, enemy.Body.transform.localPosition.z);
+                    float progress = 1f - Mathf.Clamp01(timeToFire / (enemy.FireAt - enemy.TelegraphStart));
+                    float pulse = 0.55f + Mathf.Sin(clock * (enemy.Boss ? 13f : 9f)) * 0.25f + progress * 0.2f;
+                    Color warning = enemy.Boss ? new Color(1f, 0.55f, 0.08f, pulse) : new Color(1f, 0.12f, 0.38f, pulse);
+                    enemy.Telegraph.startColor = enemy.Telegraph.endColor = warning;
+                }
+                else if (timeToFire > 0f)
+                {
+                    enemy.Telegraph.gameObject.SetActive(false);
+                }
+                if (timeToFire > 0f) continue;
+                enemy.Telegraph.gameObject.SetActive(false);
                 Vector3 point = enemy.Body.transform.position;
                 CreateBolt(point, (heartPosition - point).normalized * (enemy.Boss ? 2.9f : 2.2f), false);
                 enemy.FireAt = clock + (enemy.Boss && enemy.Health <= 6 ? 0.85f : enemy.Boss ? 1.45f : 2.8f);
@@ -283,6 +304,7 @@ namespace Emberveil
                                 enemy.Collider.enabled = false;
                                 enemyByCollider.Remove(enemy.Collider);
                                 enemies.Remove(enemy);
+                                Destroy(enemy.Telegraph.gameObject);
                                 Destroy(enemy.Body);
                                 run.RecordDefeat(enemy.Boss);
                             }
@@ -334,7 +356,12 @@ namespace Emberveil
 
         private void ClearCombat()
         {
-            foreach (Enemy enemy in enemies) { enemy.Collider.enabled = false; Destroy(enemy.Body); }
+            foreach (Enemy enemy in enemies)
+            {
+                enemy.Collider.enabled = false;
+                Destroy(enemy.Telegraph.gameObject);
+                Destroy(enemy.Body);
+            }
             foreach (Bolt bolt in bolts) Destroy(bolt.Body);
             enemies.Clear(); bolts.Clear(); enemyByCollider.Clear();
         }
@@ -356,9 +383,16 @@ namespace Emberveil
             else
             {
                 Enemy boss = enemies.Find(e => e.Boss);
-                message.text = boss != null ? "THE HOLLOW REGENT  " + boss.Health + "/12\n" + (boss.Health <= 6 ? "ENRAGED" : "Break the crown.")
+                Enemy warning = enemies.Find(e => e.Telegraph != null && e.Telegraph.gameObject.activeSelf);
+                message.text = warning != null ? (warning.Boss ? "THE HOLLOW REGENT IS CASTING\nRAISE YOUR WARD" : "RIFT BOLT INCOMING\nRAISE YOUR WARD")
+                    : boss != null ? "THE HOLLOW REGENT  " + boss.Health + "/12\n" + (boss.Health <= 6 ? "ENRAGED" : "Break the crown.")
                     : "Protect the Light. Lower your ward between attacks.";
             }
+        }
+
+        private void OnDestroy()
+        {
+            ClearCombat();
         }
     }
 }

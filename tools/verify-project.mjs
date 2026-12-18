@@ -25,7 +25,8 @@ try {
     requireCheck(input.includes(expected), 'Missing native PICO integration: ' + expected);
   const game = read('Assets/Scripts/EmberveilGame.cs');
   for (const expected of ['hands.Initialize(view)', 'hands.CastPressed', 'hands.WardHeld', 'run.ReceiveImpact',
-    'run.RecordDefeat', 'Physics.SphereCast', 'run.Reset()', 'sound.Initialize()'])
+    'run.RecordDefeat', 'Physics.SphereCast', 'run.Reset()', 'sound.Initialize()', 'Regent cast warning',
+    'THE HOLLOW REGENT IS CASTING', 'RAISE YOUR WARD'])
     requireCheck(game.includes(expected), 'A declared game feature is disconnected: ' + expected);
   const settings = read('ProjectSettings/ProjectSettings.asset');
   requireCheck((settings.match(/ENABLE_PICO_XR_SDK/g) || []).length === 2, 'Enable the PICO SDK for Android and Standalone compilation.');

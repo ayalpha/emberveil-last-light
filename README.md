@@ -36,6 +36,10 @@ locomotion, camera shake, or artificial head movement.
   are cleared between waves and runs.
 - **A spatial arena:** tracked head pose, PICO hand-ray aiming, world-space
   health/ward/score/boss displays, a start/replay rune, and a visible aim ray.
+- **Readable combat timing:** every incoming bolt gets a pulsing ground telegraph.
+  The Hollow Regent uses a larger gold warning and a faster cast cadence after
+  its enrage threshold, while the world-space message calls out when to raise
+  the ward.
 - **An authored visual palette:** a procedural stone arena, standing stones,
   ash trees, three rifts, a moon, runic rings, bolt trails, and impact sparks.
   Custom shaders are shipped in Resources with XR stereo/instancing macros.
@@ -125,7 +129,7 @@ Neither command represents a Unity import, Android build, or device playtest.
 | `Assets/Scripts/PicoHands.cs` | Actual PICO SDK hand input, tracked view, and desktop fallback |
 | `Assets/Scripts/ArenaVisuals.cs` | Procedural grove, materials, geometry, and world-space text |
 | `Assets/Scripts/RunicSoundscape.cs` | Synthesized clips and positional sound playback |
-| `Assets/Scripts/EmberveilGame.cs` | Scene bootstrap, enemies, projectiles, boss behavior, UI, and replay |
+| `Assets/Scripts/EmberveilGame.cs` | Scene bootstrap, enemies, attack telegraphs, projectiles, boss behavior, UI, and replay |
 | `Assets/Editor/BuildEmberveil.cs` | Repeatable Android APK build entry point |
 | `Tests/RulesCheck.cs` | Executable engine-independent rule checks |
 
