@@ -162,6 +162,7 @@ namespace Emberveil
                 wardRing.gameObject.SetActive(false);
                 if (run.Phase == RunPhase.Intermission)
                 {
+                    run.Tick(delta, false);
                     intermissionIn -= delta;
                     if (intermissionIn <= 0f)
                     {
@@ -347,7 +348,7 @@ namespace Emberveil
                 message.text = hands.IsPico ? "Defend the Last Light.\nRight: aim + pinch to cast. Left: hold pinch to ward."
                     : "Defend the Last Light.\nMouse: aim. Left click: cast. Right hold: ward.\nEnter: begin or replay.";
             else if (run.Phase == RunPhase.Intermission)
-                message.text = "RIFT SEALED\nThe next wave arrives in " + Mathf.CeilToInt(intermissionIn) + "...";
+                message.text = "RIFT SEALED\nWard recharging. Next wave in " + Mathf.CeilToInt(intermissionIn) + "...";
             else if (run.Phase == RunPhase.Victory)
                 message.text = "THE GROVE ENDURES\nThe Hollow Regent has fallen.\n" + run.Hits + " hits / " + run.Shots + " casts";
             else if (run.Phase == RunPhase.Defeat)

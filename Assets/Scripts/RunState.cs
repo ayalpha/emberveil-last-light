@@ -84,7 +84,13 @@ namespace Emberveil
 
         public void Tick(float seconds, bool wardRequested)
         {
-            if (Phase != RunPhase.Combat || seconds <= 0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+            if (seconds <= 0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+            if (Phase == RunPhase.Intermission)
+            {
+                Ward = Math.Min(MaxWard, Ward + seconds);
+                return;
+            }
+            if (Phase != RunPhase.Combat) return;
             // The ward recharges while lowered; holding it cannot replenish it.
             if (!wardRequested) Ward = Math.Min(MaxWard, Ward + seconds * 0.6f);
         }

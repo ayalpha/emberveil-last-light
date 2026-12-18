@@ -14,7 +14,7 @@ locomotion, camera shake, or artificial head movement.
 
 > **Current status:** Source prototype. The complete arena loop, PICO hand
 > input, world-space UI, procedural visuals, and synthesized sound are
-> implemented in code. The engine-independent rules pass 93 checks. Unity
+> implemented in code. The engine-independent rules pass 101 checks. Unity
 > package import, full Editor compilation, visual playtesting, APK generation,
 > and emulator/device behavior remain unverified because Unity is not installed
 > in the development environment. No APK or captured gameplay is included yet.
@@ -29,6 +29,8 @@ locomotion, camera shake, or artificial head movement.
   faster after losing half its health.
 - **A resource decision:** the Last Light has five health points. The ward holds
   three charges, spends one per blocked attack, and regenerates while lowered.
+  During the three-second break between waves, it automatically recharges at
+  one charge per second. The countdown shows when this recovery is happening.
 - **Scoring and replay:** kills build a combo, missed casts and damage break it,
   and the scene has explicit victory, defeat, and replay states. Combat actors
   are cleared between waves and runs.
